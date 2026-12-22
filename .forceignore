@@ -1,0 +1,7 @@
+# Standard Salesforce CLI ignore rules
+package.xml
+**/.eslintrc.json
+**/jsconfig.json
+**/__tests__/**
+**/*.dup
+**/.DS_Store

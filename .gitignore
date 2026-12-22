@@ -1,0 +1,10 @@
+# Salesforce CLI local state
+.sf/
+.sfdx/
+# Local safety copies of org code taken before deploys
+backup/
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+node_modules/

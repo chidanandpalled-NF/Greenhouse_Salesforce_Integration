@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Ambiguous_Hire_Match_Message__c</field>
+        <value xsi:type="xsd:string">User {0} was not linked: its name matches more than one record (hires: {1}). No link and no weekly capacity records were created.</value>
+    </values>
+    <values>
+        <field>Days_Per_Week__c</field>
+        <value xsi:type="xsd:double">7.0</value>
+    </values>
+    <values>
+        <field>Default_Capacity_Type__c</field>
+        <value xsi:type="xsd:string">Individual</value>
+    </values>
+    <values>
+        <field>Default_Customer_Capacity_Hours__c</field>
+        <value xsi:type="xsd:double">35.0</value>
+    </values>
+    <values>
+        <field>Default_Refused_Status__c</field>
+        <value xsi:type="xsd:string">Refused</value>
+    </values>
+    <values>
+        <field>Default_Total_Capacity_Hours__c</field>
+        <value xsi:type="xsd:double">40.0</value>
+    </values>
+    <values>
+        <field>Default_Weeks_To_Create__c</field>
+        <value xsi:type="xsd:double">16.0</value>
+    </values>
+    <values>
+        <field>Invalid_Value_Message__c</field>
+        <value xsi:type="xsd:string">Confirmed New Hire custom value &quot;{0}&quot; has an invalid value: {1}</value>
+    </values>
+    <values>
+        <field>Missing_Value_Message__c</field>
+        <value xsi:type="xsd:string">Confirmed New Hire custom value &quot;{0}&quot; is missing or blank.</value>
+    </values>
+    <values>
+        <field>Week_Start_Reference_Date__c</field>
+        <value xsi:type="xsd:date">1900-01-07</value>
+    </values>
+    <values>
+        <field>Zeroed_Capacity_Value__c</field>
+        <value xsi:type="xsd:double">0.0</value>
+    </values>
+</CustomMetadata>

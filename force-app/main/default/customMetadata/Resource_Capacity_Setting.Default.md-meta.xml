@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Capacity_Type__c</field>
+        <value xsi:type="xsd:string">Individual</value>
+    </values>
+    <values>
+        <field>Refused_Status__c</field>
+        <value xsi:type="xsd:string">Refused</value>
+    </values>
+    <values>
+        <field>Total_Capacity__c</field>
+        <value xsi:type="xsd:double">40.0</value>
+    </values>
+    <values>
+        <field>Total_Customer_Capacity__c</field>
+        <value xsi:type="xsd:double">35.0</value>
+    </values>
+    <values>
+        <field>Weeks_To_Create__c</field>
+        <value xsi:type="xsd:double">16.0</value>
+    </values>
+</CustomMetadata>
