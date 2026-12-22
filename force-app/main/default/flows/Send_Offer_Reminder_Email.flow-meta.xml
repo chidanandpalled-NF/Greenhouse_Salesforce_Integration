@@ -16,7 +16,7 @@
             <name>recipientAddresses</name>
             <value>
                 <collectionElements>
-                    <elementReference>$Record.Recruiter__c</elementReference>
+                    <elementReference>$Record.Recruiter_GH__r.Email</elementReference>
                 </collectionElements>
             </value>
         </inputParameters>
@@ -242,7 +242,7 @@
         <description>Reminds Recruiters of the offers upcoming for next week</description>
         <name>OfferReminderEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Recruiter__c},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;This is a reminder email that the following offer is scheduled to start next week:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Candidate Name: &lt;/strong&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;&quot;{!$Record.First_Name__c} {!$Record.Last_Name__c}&quot;&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Record / Candidate: {!$Record.Name}&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Offer Start Date: {!$Record.Offer_Start_Date__c}&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status: {!$Record.Offer_Status__c}&lt;/strong&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Please ensure all onboarding tasks, system access, and documentation are completed ahead of the start date. &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;It is also duly expected from you to follow-up with the candidate to avoid last minute discrepancies. This will help to get us the lead information of the Candidate--&amp;gt; &lt;a href=&quot;{!RecordLink}&quot;&gt;{!$Record.Name}&lt;/a&gt;.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Salesforce Automated Notification&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Recruiter_GH__r.FirstName},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;This is a reminder email that the following offer is scheduled to start next week:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Candidate Name: &lt;/strong&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;&quot;{!$Record.First_Name__c} {!$Record.Last_Name__c}&quot;&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Record / Candidate: {!$Record.Name}&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Offer Start Date: {!$Record.Offer_Start_Date__c}&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status: {!$Record.Offer_Status__c}&lt;/strong&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Please ensure all onboarding tasks, system access, and documentation are completed ahead of the start date. &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;It is also duly expected from you to follow-up with the candidate to avoid last minute discrepancies. This will help to get us the lead information of the Candidate--&amp;gt; &lt;a href=&quot;{!RecordLink}&quot;&gt;{!$Record.Name}&lt;/a&gt;.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best regards,&lt;/p&gt;&lt;p&gt;Salesforce Automated Notification&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <name>ErrorLogId</name>
