@@ -2,10 +2,10 @@
  * Reuses a hire's weekly Resource_Capacity__c records when that hire becomes a User.
  *
  * Called from the User after-insert capacity logic for users that would otherwise get new
- * weekly records. A user whose full name equals the Full_Name__c of exactly one unlinked
+ * weekly records. A user whose Email equals (ignoring case) the Email__c of exactly one unlinked
  * Confirmed_New_Hire__c is linked to that hire: the hire's Delivery_Resource__c and the
  * Delivery_Resource__c of the hire's weekly records are set, and no new weekly records are
- * created for the user. A user matching no hire gets weekly records as before. A name that
+ * created for the user. A user matching no hire gets weekly records as before. An email that
  * matches more than one hire (or more than one user in the same load) links nothing, creates
  * nothing and is written to LogEntry__c for someone to resolve.
  *
@@ -15,10 +15,8 @@
  */
 public with sharing class ConfirmedNewHireUserLinkService {
 
-    private static final String NAME_SEPARATOR = ' ';
-
     /**
-     * Matches the users to hires by name and queues the link for every exactly-one match.
+     * Matches the users to hires by email and queues the link for every exactly-one match.
      * Users that are not eligible for weekly records, or that match no hire, are returned
      * so the existing logic still handles them. Matched and ambiguous users are not returned.
      * A failure while matching is recovered by returning every user, so user creation is
@@ -41,29 +39,29 @@ public with sharing class ConfirmedNewHireUserLinkService {
     }
 
     private static List<User> queueLinks(List<User> users) {
-        Map<String, List<User>> eligibleUsersByNameMap = new Map<String, List<User>>();
+        Map<String, List<User>> eligibleUsersByEmailMap = new Map<String, List<User>>();
         for (User candidate : users) {
-            String nameKey = buildNameKey(candidate);
-            if (isCapacityEligible(candidate) && nameKey != null) {
-                List<User> sameNameUsers = eligibleUsersByNameMap.get(nameKey) ?? new List<User>();
-                sameNameUsers.add(candidate);
-                eligibleUsersByNameMap.put(nameKey, sameNameUsers);
+            String emailKey = buildEmailKey(candidate);
+            if (isCapacityEligible(candidate) && emailKey != null) {
+                List<User> sameEmailUsers = eligibleUsersByEmailMap.get(emailKey) ?? new List<User>();
+                sameEmailUsers.add(candidate);
+                eligibleUsersByEmailMap.put(emailKey, sameEmailUsers);
             }
         }
-        Map<String, List<Id>> hireIdsByNameMap = groupHireIdsByName(
-            ConfirmedNewHireSelector.selectUnlinkedByFullNames(buildFullNames(users))
+        Map<String, List<Id>> hireIdsByEmailMap = groupHireIdsByEmail(
+            ConfirmedNewHireSelector.selectUnlinkedByEmailKeys(buildEmailKeys(users))
         );
 
-        // First pass: users whose name matches exactly one hire (and no other user in this load).
+        // First pass: users whose email matches exactly one hire (and no other user in this load).
         Map<Id, Id> candidateHireIdByUserIdMap = new Map<Id, Id>();
         Map<Id, List<Id>> ambiguousHireIdsByUserIdMap = new Map<Id, List<Id>>();
         for (User candidate : users) {
-            String nameKey = buildNameKey(candidate);
-            List<Id> matchedHireIds = nameKey == null ? null : hireIdsByNameMap.get(nameKey);
+            String emailKey = buildEmailKey(candidate);
+            List<Id> matchedHireIds = emailKey == null ? null : hireIdsByEmailMap.get(emailKey);
             if (!isCapacityEligible(candidate) || matchedHireIds == null) {
                 continue;
             }
-            if (matchedHireIds.size() == 1 && eligibleUsersByNameMap.get(nameKey).size() == 1) {
+            if (matchedHireIds.size() == 1 && eligibleUsersByEmailMap.get(emailKey).size() == 1) {
                 candidateHireIdByUserIdMap.put(candidate.Id, matchedHireIds[0]);
             } else {
                 ambiguousHireIdsByUserIdMap.put(candidate.Id, matchedHireIds);
@@ -106,7 +104,7 @@ public with sharing class ConfirmedNewHireUserLinkService {
 
         /**
          * @param hireIdByUserIdMap User Id to the one hire to link it to
-         * @param ambiguousHireIdsByUserIdMap User Id to the several hires its name matched; logged, not linked
+         * @param ambiguousHireIdsByUserIdMap User Id to the several hires its email matched; logged, not linked
          */
         public LinkJob(Map<Id, Id> hireIdByUserIdMap, Map<Id, List<Id>> ambiguousHireIdsByUserIdMap) {
             this.hireIdByUserIdMap = hireIdByUserIdMap;
@@ -173,42 +171,31 @@ public with sharing class ConfirmedNewHireUserLinkService {
             && candidate.Termination_Date__c == null;
     }
 
-    private static Set<String> buildFullNames(List<User> users) {
-        Set<String> fullNames = new Set<String>();
+    private static Set<String> buildEmailKeys(List<User> users) {
+        Set<String> emailKeys = new Set<String>();
         for (User candidate : users) {
-            String fullName = buildFullName(candidate);
-            if (fullName != null) {
-                fullNames.add(fullName);
+            String emailKey = buildEmailKey(candidate);
+            if (emailKey != null) {
+                emailKeys.add(emailKey);
             }
         }
-        return fullNames;
+        return emailKeys;
     }
 
-    // First and last name joined by one space, the value Confirmed_New_Hire__c.Full_Name__c holds; null when both are blank.
-    private static String buildFullName(User candidate) {
-        List<String> nameParts = new List<String>();
-        for (String namePart : new List<String>{ candidate.FirstName, candidate.LastName }) {
-            if (String.isNotBlank(namePart)) {
-                nameParts.add(namePart.trim());
-            }
-        }
-        return nameParts.isEmpty() ? null : String.join(nameParts, NAME_SEPARATOR);
+    private static String buildEmailKey(User candidate) {
+        return String.isBlank(candidate.Email) ? null : candidate.Email.trim().toLowerCase();
     }
 
-    private static String buildNameKey(User candidate) {
-        return buildFullName(candidate)?.toLowerCase();
-    }
-
-    private static Map<String, List<Id>> groupHireIdsByName(List<Confirmed_New_Hire__c> hires) {
-        Map<String, List<Id>> hireIdsByNameMap = new Map<String, List<Id>>();
+    private static Map<String, List<Id>> groupHireIdsByEmail(List<Confirmed_New_Hire__c> hires) {
+        Map<String, List<Id>> hireIdsByEmailMap = new Map<String, List<Id>>();
         for (Confirmed_New_Hire__c hire : hires) {
-            String nameKey = hire.Full_Name__c?.trim().toLowerCase();
-            if (nameKey != null) {
-                List<Id> sameNameHireIds = hireIdsByNameMap.get(nameKey) ?? new List<Id>();
-                sameNameHireIds.add(hire.Id);
-                hireIdsByNameMap.put(nameKey, sameNameHireIds);
+            String emailKey = hire.Email_Key__c;
+            if (emailKey != null) {
+                List<Id> sameEmailHireIds = hireIdsByEmailMap.get(emailKey) ?? new List<Id>();
+                sameEmailHireIds.add(hire.Id);
+                hireIdsByEmailMap.put(emailKey, sameEmailHireIds);
             }
         }
-        return hireIdsByNameMap;
+        return hireIdsByEmailMap;
     }
 }

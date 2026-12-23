@@ -8,17 +8,18 @@
 public inherited sharing class ConfirmedNewHireSelector {
 
     /**
-     * @param fullNames Full names to look for (matched case-insensitively by SOQL)
-     * @return Hires with those Full_Name__c values that are not yet linked to a User
+     * @param emailKeys Lower-case, trimmed emails. Email__c is case-sensitive, so the match is made on the
+     *                  Email_Key__c formula (lower-cased Email__c) to be case-insensitive.
+     * @return Hires with those emails that are not yet linked to a User
      */
-    public static List<Confirmed_New_Hire__c> selectUnlinkedByFullNames(Set<String> fullNames) {
-        if (fullNames == null || fullNames.isEmpty()) {
+    public static List<Confirmed_New_Hire__c> selectUnlinkedByEmailKeys(Set<String> emailKeys) {
+        if (emailKeys == null || emailKeys.isEmpty()) {
             return new List<Confirmed_New_Hire__c>();
         }
         return [
-            SELECT Id, Full_Name__c
+            SELECT Id, Email_Key__c
             FROM Confirmed_New_Hire__c
-            WHERE Full_Name__c IN :fullNames AND Delivery_Resource__c = NULL
+            WHERE Email_Key__c IN :emailKeys AND Delivery_Resource__c = NULL
         ];
     }
 

@@ -31,20 +31,19 @@ public class ConfirmedNewHireTestDataFactory {
     }
 
     /**
-     * @param firstName First_Name__c value
-     * @param lastName Last_Name__c value
+     * @param email Email__c value
      * @param department Department__c value
      * @param offerStartDate Offer_Start_Date__c value (may be null)
      * @param doInsert Whether to insert the hire
-     * @return One hire whose Full_Name__c is built from the given names
+     * @return One hire with the given email
      */
-    public static Confirmed_New_Hire__c createNamedHire(
-        String firstName, String lastName, String department, Date offerStartDate, Boolean doInsert
+    public static Confirmed_New_Hire__c createHireWithEmail(
+        String email, String department, Date offerStartDate, Boolean doInsert
     ) {
         Confirmed_New_Hire__c hire = new Confirmed_New_Hire__c(
-            First_Name__c = firstName,
-            Last_Name__c = lastName,
-            Email__c = firstName + '.' + lastName + '.' + System.currentTimeMillis() + '@example.com',
+            First_Name__c = 'Test',
+            Last_Name__c = 'Hire',
+            Email__c = email,
             Department__c = department,
             Offer_Start_Date__c = offerStartDate
         );
@@ -59,15 +58,13 @@ public class ConfirmedNewHireTestDataFactory {
      * for a freshly inserted user without a User insert, which the org's User triggers make costly in tests.
      *
      * @param userId Id the in-memory user reports (use a real User Id when records will be linked to it)
-     * @param firstName FirstName
-     * @param lastName LastName
+     * @param email Email
      * @return An active, Include-in-Capacity user with an employment date and no termination date
      */
-    public static User buildCapacityUser(Id userId, String firstName, String lastName) {
+    public static User buildCapacityUser(Id userId, String email) {
         return new User(
             Id = userId,
-            FirstName = firstName,
-            LastName = lastName,
+            Email = email,
             IsActive = true,
             Include_in_Capacity__c = true,
             Employment_Date__c = Date.today().addDays(-30),

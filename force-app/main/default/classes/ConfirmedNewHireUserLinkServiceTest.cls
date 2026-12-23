@@ -2,8 +2,8 @@
 private class ConfirmedNewHireUserLinkServiceTest {
 
     private static final String ELIGIBLE_DEPARTMENT = 'Solutions';
-    private static final String FIRST_NAME = 'Tyrion';
-    private static final String LAST_NAME = 'Lannister';
+    private static final String EMAIL = 'tyrion.lannister@example.com';
+    private static final String OTHER_EMAIL = 'jon.snow@example.com';
     private static final Integer WEEKS = 16;
     private static final Id OTHER_USER_ID = '005000000000001AAA';
     private static final Id THIRD_USER_ID = '005000000000002AAA';
@@ -17,8 +17,8 @@ private class ConfirmedNewHireUserLinkServiceTest {
         return Date.today().addDays(60);
     }
 
-    private static Confirmed_New_Hire__c createHire(String firstName, String lastName) {
-        return ConfirmedNewHireTestDataFactory.createNamedHire(firstName, lastName, ELIGIBLE_DEPARTMENT, offerStartDate(), true);
+    private static Confirmed_New_Hire__c createHire(String email) {
+        return ConfirmedNewHireTestDataFactory.createHireWithEmail(email, ELIGIBLE_DEPARTMENT, offerStartDate(), true);
     }
 
     private static List<Resource_Capacity__c> queryCapacityByHire(Id hireId) {
@@ -26,10 +26,10 @@ private class ConfirmedNewHireUserLinkServiceTest {
     }
 
     @IsTest
-    static void linkMatchedUsers_ExactNameMatch_LinksHireAndAllWeeks() {
-        // Given: names differ only by case
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
-        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), 'TYRION', 'lannister');
+    static void linkMatchedUsers_ExactEmailMatch_LinksHireAndAllWeeks() {
+        // Given: emails differ only by case
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
+        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), 'Tyrion.LANNISTER@Example.com');
 
         // When
         Test.startTest();
@@ -55,8 +55,8 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void linkMatchedUsers_NoMatchingHire_ReturnsUserUntouched() {
         // Given
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
-        User otherUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), 'Jon', 'Snow');
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
+        User otherUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), OTHER_EMAIL);
 
         // When
         Test.startTest();
@@ -75,10 +75,10 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void linkMatchedUsers_MatchedHireWithoutWeeklyRecords_ReturnsUserForNormalCreation() {
         // Given: a hire in a department that does not qualify, so it has no weekly records
-        Confirmed_New_Hire__c hire = ConfirmedNewHireTestDataFactory.createNamedHire(
-            FIRST_NAME, LAST_NAME, 'Sales', offerStartDate(), true
+        Confirmed_New_Hire__c hire = ConfirmedNewHireTestDataFactory.createHireWithEmail(
+            EMAIL, 'Sales', offerStartDate(), true
         );
-        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), FIRST_NAME, LAST_NAME);
+        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), EMAIL);
 
         // When
         Test.startTest();
@@ -93,10 +93,25 @@ private class ConfirmedNewHireUserLinkServiceTest {
     }
 
     @IsTest
+    static void linkMatchedUsers_UserWithoutEmail_IsNotMatched() {
+        // Given
+        createHire(EMAIL);
+        User noEmailUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), null);
+
+        // When
+        Test.startTest();
+        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(new List<User>{ noEmailUser });
+        Test.stopTest();
+
+        // Then
+        Assert.areEqual(1, usersToCreate.size(), 'A user without an email keeps the normal creation path');
+    }
+
+    @IsTest
     static void linkMatchedUsers_TerminatedUser_IsNotMatched() {
         // Given
-        createHire(FIRST_NAME, LAST_NAME);
-        User terminatedUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), FIRST_NAME, LAST_NAME);
+        createHire(EMAIL);
+        User terminatedUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), EMAIL);
         terminatedUser.Termination_Date__c = Date.today();
 
         // When
@@ -113,14 +128,14 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void linkMatchedUsers_HireAlreadyLinked_IsNotMatchedAgain() {
         // Given
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
         hire.Delivery_Resource__c = UserInfo.getUserId();
         update hire;
-        User sameNameUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(OTHER_USER_ID, FIRST_NAME, LAST_NAME);
+        User sameEmailUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(OTHER_USER_ID, EMAIL);
 
         // When
         Test.startTest();
-        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(new List<User>{ sameNameUser });
+        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(new List<User>{ sameEmailUser });
         Test.stopTest();
 
         // Then
@@ -130,46 +145,21 @@ private class ConfirmedNewHireUserLinkServiceTest {
     }
 
     @IsTest
-    static void linkMatchedUsers_TwoHiresSameName_LogsAndLinksNothing() {
+    static void linkMatchedUsers_TwoUsersSameEmail_LogsBothAndLinksNothing() {
         // Given
-        Confirmed_New_Hire__c firstHire = createHire(FIRST_NAME, LAST_NAME);
-        Confirmed_New_Hire__c secondHire = createHire(FIRST_NAME, LAST_NAME);
-        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), FIRST_NAME, LAST_NAME);
-
-        // When
-        Test.startTest();
-        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(new List<User>{ matchingUser });
-        Test.stopTest();
-
-        // Then
-        Assert.isTrue(usersToCreate.isEmpty(), 'An ambiguous user must not get new weekly records either');
-        Assert.areEqual(0, [SELECT COUNT() FROM Confirmed_New_Hire__c WHERE Delivery_Resource__c != NULL], 'Nothing may be linked');
-        Assert.areEqual(0, [SELECT COUNT() FROM Resource_Capacity__c WHERE Delivery_Resource__c != NULL], 'No record may be relinked');
-        List<LogEntry__c> logEntryList = [SELECT Message__c, ApexClassName__c, ApexMethodName__c FROM LogEntry__c];
-        Assert.areEqual(1, logEntryList.size(), 'One log entry for the ambiguous user');
-        Assert.isTrue(logEntryList[0].Message__c.contains(String.valueOf(UserInfo.getUserId())), 'Message names the user Id');
-        Assert.isTrue(logEntryList[0].Message__c.contains(String.valueOf(firstHire.Id)), 'Message names the first hire');
-        Assert.isTrue(logEntryList[0].Message__c.contains(String.valueOf(secondHire.Id)), 'Message names the second hire');
-        Assert.areEqual('ConfirmedNewHireUserLinkService.LinkJob', logEntryList[0].ApexClassName__c, 'Class comes from the caller frame');
-        Assert.areEqual('execute', logEntryList[0].ApexMethodName__c, 'Method comes from the caller frame');
-    }
-
-    @IsTest
-    static void linkMatchedUsers_TwoUsersSameName_LogsBothAndLinksNothing() {
-        // Given
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
-        List<User> sameNameUsers = new List<User>{
-            ConfirmedNewHireTestDataFactory.buildCapacityUser(OTHER_USER_ID, FIRST_NAME, LAST_NAME),
-            ConfirmedNewHireTestDataFactory.buildCapacityUser(THIRD_USER_ID, FIRST_NAME, LAST_NAME)
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
+        List<User> sameEmailUsers = new List<User>{
+            ConfirmedNewHireTestDataFactory.buildCapacityUser(OTHER_USER_ID, EMAIL),
+            ConfirmedNewHireTestDataFactory.buildCapacityUser(THIRD_USER_ID, EMAIL)
         };
 
         // When
         Test.startTest();
-        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(sameNameUsers);
+        List<User> usersToCreate = ConfirmedNewHireUserLinkService.linkMatchedUsers(sameEmailUsers);
         Test.stopTest();
 
         // Then
-        Assert.isTrue(usersToCreate.isEmpty(), 'Neither same-name user may create weekly records');
+        Assert.isTrue(usersToCreate.isEmpty(), 'Neither user may create weekly records');
         Assert.isNull([SELECT Delivery_Resource__c FROM Confirmed_New_Hire__c WHERE Id = :hire.Id].Delivery_Resource__c,
             'The hire cannot be given to either user');
         Assert.areEqual(2, [SELECT COUNT() FROM LogEntry__c], 'One entry per ambiguous user');
@@ -178,8 +168,8 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void afterInsert_MatchedUser_ReusesHireWeeksInsteadOfCreatingNew() {
         // Given
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
-        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), FIRST_NAME, LAST_NAME);
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
+        User matchingUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), EMAIL);
 
         // When
         Test.startTest();
@@ -196,8 +186,8 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void afterInsert_UnmatchedUser_StillGetsNewWeeklyRecords() {
         // Given
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
-        User otherUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), 'Jon', 'Snow');
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
+        User otherUser = ConfirmedNewHireTestDataFactory.buildCapacityUser(UserInfo.getUserId(), OTHER_EMAIL);
 
         // When
         Test.startTest();
@@ -214,7 +204,7 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void syncWeeklyCapacities_LinkedHireMovedEarlier_NewWeeksCarryUser() {
         // Given: a hire linked to the user
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
         hire.Delivery_Resource__c = UserInfo.getUserId();
         update hire;
 
@@ -239,7 +229,7 @@ private class ConfirmedNewHireUserLinkServiceTest {
     @IsTest
     static void syncWeeklyCapacities_UserAlreadyHoldsWeek_DoesNotCreateSecondRecord() {
         // Given: a linked hire, and a user week (as the scheduler would create) that the hire would need after moving earlier
-        Confirmed_New_Hire__c hire = createHire(FIRST_NAME, LAST_NAME);
+        Confirmed_New_Hire__c hire = createHire(EMAIL);
         hire.Delivery_Resource__c = UserInfo.getUserId();
         update hire;
         Date newFirstWeek = ResourceCapacityService.getWeekStartSunday(offerStartDate().addDays(-14));

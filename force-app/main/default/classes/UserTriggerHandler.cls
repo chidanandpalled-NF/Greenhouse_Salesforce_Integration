@@ -12,7 +12,7 @@ public with sharing class UserTriggerHandler {
             }
         }
         if(!activeUsersList.isEmpty()){
-            // A user whose full name matches one Confirmed New Hire reuses that hire's weekly records
+            // A user whose email matches one Confirmed New Hire reuses that hire's weekly records
             // (linked asynchronously); only the remaining users get new weekly records.
             List<User> usersWithoutHireList = ConfirmedNewHireUserLinkService.linkMatchedUsers(activeUsersList);
             rcRecordsToInsert = createRCRecords(usersWithoutHireList,weekCount,true);

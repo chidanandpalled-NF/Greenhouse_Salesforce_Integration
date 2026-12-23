@@ -4,7 +4,7 @@
     <protected>false</protected>
     <values>
         <field>Ambiguous_Hire_Match_Message__c</field>
-        <value xsi:type="xsd:string">User {0} was not linked: its name matches more than one record (hires: {1}). No link and no weekly capacity records were created.</value>
+        <value xsi:type="xsd:string">User {0} was not linked: its email matches more than one record (hires: {1}). No link and no weekly capacity records were created.</value>
     </values>
     <values>
         <field>Days_Per_Week__c</field>

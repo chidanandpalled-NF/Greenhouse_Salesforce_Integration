@@ -136,7 +136,7 @@ public with sharing class ResourceCapacityConfig {
 
     /**
      * @param userId The User that could not be linked
-     * @param hireIds The hires whose name matched
+     * @param hireIds The hires whose email matched
      * @return Log text from the Ambiguous_Hire_Match_Message__c template (the field label when the template is blank)
      */
     public static String getAmbiguousHireMatchMessage(Id userId, List<Id> hireIds) {
